@@ -38,6 +38,7 @@ Read the files in this order. Each is one step.
 | `rag/generate.py` | Passages to a cited answer | Grounding a model in evidence |
 | `rag/api.py` | Streams it all to `web/` | Serving |
 | `evals/run.py` | Scores retrieval | Measure before you change anything |
+| `evals/tracking.py` | Records each run in MLflow | A score is only useful with the settings behind it |
 
 Settings are in `rag/config.py`. After changing chunking or extraction, rebuild the index.
 
@@ -60,6 +61,42 @@ hit@5 is the share of questions with a correct entry in the first 5 passages. MR
 putting it nearer the top. With 36 questions, one question is worth about 0.03, so treat small
 differences as noise. This scores search only, not the written answers.
 
+## Track experiments
+
+Every eval run is recorded in [MLflow](https://mlflow.org) with its settings, scores, git commit
+and the rank of each question's correct passage. Add `--no-track` to skip that.
+
+```bash
+uv run python -m evals.run --note "why I ran this"
+uv run python -m evals.run --chunk-tokens 80 160 256    # compare chunk sizes in temporary indexes
+uv run mlflow ui --backend-store-uri sqlite:///mlflow.db    # open http://127.0.0.1:5000
+```
+
+In MLflow, open the `retrieval` experiment and its **Training runs**. Tick several runs and choose
+**Compare**, or filter with `params.mode = "both"`. Open a run's artifacts to see which questions it missed.
+
+- Compare runs only if their `questions_hash` matches; otherwise they answered different questions.
+- `uncommitted_changes: true` means the recorded commit alone won't reproduce the run.
+- Records stay on your machine, in `mlflow.db` and `mlruns/`, which git ignores. Set
+  `MLFLOW_TRACKING_URI` to use a shared server.
+
+### First experiment: does chunk size matter?
+
+Using both searches:
+
+| Chunk tokens | Chunks | hit@1 | hit@5 | hit@8 | MRR |
+|---|---|---|---|---|---|
+| 80 | 299 | 0.47 | 0.81 | 0.92 | 0.61 |
+| 120 | 194 | 0.53 | 0.81 | 0.86 | 0.63 |
+| 160 | 147 | 0.53 | 0.81 | 0.83 | 0.64 |
+| 200 | 117 | 0.53 | 0.78 | 0.83 | 0.65 |
+| 230 (current) | 102 | 0.50 | 0.81 | 0.81 | 0.62 |
+| 256 | 95 | 0.61 | 0.81 | 0.83 | 0.69 |
+
+No clear winner: hit@5 barely moves, 80 is best on hit@8, and 256 is best on hit@1 and MRR. The
+biggest gaps are four questions out of 36, and picking the best of six settings favours luck. So the
+default stays at 230 until there are more questions.
+
 ## Known limits, and things to try
 
 - **Charlie's spelling hurts search.** Some misses are in the early and late entries. Try embedding a
@@ -76,7 +113,7 @@ differences as noise. This scores search only, not the written answers.
 
 ## Next: MLOps
 
-1. **Experiment tracking**: log each eval run's settings and scores (MLflow).
+1. ~~**Experiment tracking**~~: done, see "Track experiments".
 2. **Answer evaluation**: score whether answers are correct and supported by their passages.
 3. **CI**: run tests on every push, and fail if retrieval drops below the baseline.
 4. **Packaging**: Docker image, with the index as a versioned artifact.

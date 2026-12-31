@@ -12,6 +12,8 @@ from rag.chunk import Chunk, chunk_entry
 from rag.extract import extract_entries
 
 COLLECTION = "book"
+SETTINGS = Settings(anonymized_telemetry=False)
+EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 
 
 @cache
@@ -31,23 +33,23 @@ def token_counter():
 
 
 def client():
-    return chromadb.PersistentClient(
-        path=str(config.INDEX_DIR), settings=Settings(anonymized_telemetry=False)
-    )
+    return chromadb.PersistentClient(path=str(config.INDEX_DIR), settings=SETTINGS)
 
 
-def build() -> list[Chunk]:
+def build(db, max_chunk_tokens: int = config.MAX_CHUNK_TOKENS) -> list[Chunk]:
     entries = extract_entries(config.BOOK)
     count = token_counter()
-    chunks = [c for e in entries for c in chunk_entry(e, config.MAX_CHUNK_TOKENS, count)]
+    chunks = [c for e in entries for c in chunk_entry(e, max_chunk_tokens, count)]
 
-    db = client()
     if COLLECTION in [c.name for c in db.list_collections()]:
         db.delete_collection(COLLECTION)
     collection = db.create_collection(
         COLLECTION,
         embedding_function=embedder(),
         configuration={"hnsw": {"space": "cosine"}},
+        # Stored with the index, so experiments record how it was really built
+        # even if config.py has changed since.
+        metadata={"max_chunk_tokens": max_chunk_tokens, "embedding_model": EMBEDDING_MODEL},
     )
     collection.add(
         ids=[c.id for c in chunks],
@@ -58,13 +60,11 @@ def build() -> list[Chunk]:
             for n, c in enumerate(chunks)
         ],
     )
-    print(f"Indexed {len(chunks)} chunks from {len(entries)} entries into {config.INDEX_DIR}")
     return chunks
 
 
-def load():
+def load(db):
     """Return the Chroma collection and every chunk, in story order."""
-    db = client()
     if COLLECTION not in [c.name for c in db.list_collections()]:
         raise RuntimeError("No index found. Build it first: uv run python -m rag.index")
     collection = db.get_collection(COLLECTION, embedding_function=embedder())
@@ -80,4 +80,4 @@ def load():
 
 
 if __name__ == "__main__":
-    build()
+    print(f"Indexed {len(build(client()))} chunks into {config.INDEX_DIR}")

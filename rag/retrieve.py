@@ -55,7 +55,7 @@ class Hit:
     keyword_rank: int | None
 
 
-def fuse(*rankings: list[str], k: int = 60) -> list[str]:
+def fuse(*rankings: list[str], k: int = config.RRF_K) -> list[str]:
     """Reciprocal rank fusion. Uses ranks because the raw scores aren't comparable."""
     scores: Counter[str] = Counter()
     for ranking in rankings:
@@ -65,8 +65,8 @@ def fuse(*rankings: list[str], k: int = 60) -> list[str]:
 
 
 class Retriever:
-    def __init__(self):
-        self.collection, self.chunks = index.load()
+    def __init__(self, db=None):
+        self.collection, self.chunks = index.load(db or index.client())
         self.by_id = {c.id: c for c in self.chunks}
         self.bm25 = BM25([c.embedded_text for c in self.chunks])
 

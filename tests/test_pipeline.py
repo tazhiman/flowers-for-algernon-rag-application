@@ -4,6 +4,8 @@ import anthropic
 import httpx2
 import pytest
 
+from evals import tracking
+from evals.run import score
 from rag import config
 from rag.chunk import Chunk, chunk_entry
 from rag.extract import Entry, Paragraph, extract_entries, fix_ocr
@@ -42,6 +44,25 @@ def test_every_diary_entry_is_found_in_order():
     assert len(ids) == 53
     assert ids[:-1] == sorted(set(ids[:-1]))
     assert (ids[0], ids[-2], ids[-1]) == ("03-05", "07-28", "afterword")
+
+
+def test_score():
+    metrics = score([1, 4, None, 10])
+    assert (metrics["hit_at_1"], metrics["hit_at_5"], metrics["hit_at_8"]) == (0.25, 0.5, 0.5)
+    assert metrics["mrr"] == pytest.approx((1 + 1 / 4 + 1 / 10) / 4)
+
+
+def test_run_is_recorded_in_mlflow(tmp_path, monkeypatch):
+    monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    tracking.connect()
+    rows = [{"question": "Who?", "wanted": "03-05", "rank": "1"}]
+    params = {"mode": "both", "max_chunk_tokens": 230}
+    tracking.log_run(params, {"mrr": 1.0}, rows, b"questions", "why")
+    [run] = tracking.mlflow.search_runs(experiment_names=["retrieval"], output_format="list")
+    assert run.data.metrics == {"mrr": 1.0}
+    assert run.data.params["max_chunk_tokens"] == "230"
+    assert list((tmp_path / "mlruns").rglob("per_question.json"))
 
 
 def fake_claude(events, seen):

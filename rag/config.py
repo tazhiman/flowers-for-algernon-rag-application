@@ -12,6 +12,7 @@ WEB_DIST = ROOT / "web" / "dist"
 MAX_CHUNK_TOKENS = 230
 TOP_K = 8
 CANDIDATES = 20  # how deep each retriever looks before the two lists are merged
+RRF_K = 60  # merging: lower favours each list's top results, higher favours agreement
 
 MODEL = os.environ.get("RAG_MODEL", "claude-opus-5-6")
 EFFORT = os.environ.get("RAG_EFFORT", "low")
