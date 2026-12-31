@@ -1,0 +1,337 @@
+/* Hospital-corridor green, ballpoint blue for anything you can press, flower yellow for evidence. */
+:root {
+  --wall: #cfe2d8;
+  --wall-deep: #8fb5a4;
+  --paper: #ffffff;
+  --ink: #143d33;
+  --pen: #1f3fae;
+  --flower: #f3c52e;
+  --alarm: #9c1f3b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--wall);
+  color: var(--ink);
+  font: 1.0625rem/1.55 "Atkinson Hyperlegible", sans-serif;
+}
+
+#root {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--pen);
+  outline-offset: 2px;
+}
+
+/* Question */
+
+.ask {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0.35rem 0 0.75rem;
+}
+
+.ask input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  font-size: 1.1875rem;
+}
+
+.ask button {
+  padding: 0 1.6rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--pen);
+  color: white;
+  font-weight: 700;
+}
+
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  float: left;
+  padding: 0;
+}
+
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+fieldset input {
+  accent-color: var(--pen);
+}
+
+/* Timeline */
+
+.timeline {
+  margin: 2rem 0;
+}
+
+.timeline ol {
+  display: flex;
+  margin: 0;
+  padding: 0 0 1.6rem;
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.timeline button {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 6.5rem;
+  padding: 0 1px;
+  border: 0;
+  background: none;
+}
+
+.timeline button span {
+  width: 100%;
+  background: var(--wall-deep);
+  transition: background 0.3s;
+}
+
+.timeline button:hover span {
+  background: var(--pen);
+}
+
+.timeline .found span,
+.timeline i.found {
+  background: var(--ink);
+}
+
+.timeline .cited span,
+.timeline i.cited {
+  background: var(--flower);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.timeline small {
+  position: absolute;
+  top: 100%;
+  left: 1px;
+  font-size: 0.875rem;
+}
+
+.timeline li:last-child small {
+  right: 1px;
+  left: auto;
+}
+
+.timeline p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.timeline p span {
+  margin-left: auto;
+}
+
+.timeline i {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.timeline i.cited {
+  margin-left: 0.75rem;
+}
+
+/* Answer and evidence */
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.answer {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.answer > p {
+  max-width: 62ch;
+  margin: 0 0 1rem;
+  white-space: pre-wrap;
+}
+
+.cite {
+  min-width: 1.5em;
+  margin: 0 0.15em;
+  padding: 0 0.35em;
+  border: 0;
+  border-radius: 3px;
+  background: var(--flower);
+  font-size: 0.8125em;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.examples {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.examples button,
+.link {
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: var(--pen);
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.link {
+  margin-bottom: 0.75rem;
+}
+
+.usage {
+  font-size: 0.9375rem;
+}
+
+.error {
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid var(--alarm);
+  background: var(--paper);
+  color: var(--alarm);
+}
+
+article {
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--paper);
+}
+
+article.cited {
+  box-shadow: -6px 0 0 var(--flower);
+}
+
+h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.number {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-right: 0.5em;
+  background: var(--ink);
+  color: white;
+  text-align: center;
+}
+
+.cited .number {
+  background: var(--flower);
+  color: var(--ink);
+}
+
+.book {
+  margin: 0;
+  font-family: Literata, serif;
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+mark {
+  background: #fbe9a6;
+  color: inherit;
+}
+
+.ranks {
+  margin: 0.6rem 0 0;
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 50rem) {
+  #root {
+    padding: 1.25rem 1rem 3rem;
+  }
+
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .answer {
+    position: static;
+  }
+
+  .timeline button {
+    height: 4.5rem;
+  }
+
+  .timeline .cited span {
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+
+  /* No room beside "July" */
+  .timeline li:last-child small {
+    display: none;
+  }
+
+  .timeline p span {
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

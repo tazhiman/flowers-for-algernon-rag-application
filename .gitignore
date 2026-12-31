@@ -1,0 +1,9 @@
+# The book is copyrighted, and the index contains its text: keep both out of git.
+data/*
+!data/.gitkeep
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+web/dist/
